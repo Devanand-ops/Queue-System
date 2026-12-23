@@ -96,6 +96,10 @@ function setUnauthenticated() {
     state.eventSource.close();
     state.eventSource = null;
   }
+  if (state.pollTimer) {
+    clearInterval(state.pollTimer);
+    state.pollTimer = null;
+  }
   document.body.classList.remove("authenticated", "role-admin", "role-user");
   const usernameInput = document.getElementById("authUsername");
   if (usernameInput) usernameInput.focus();
@@ -1140,9 +1144,17 @@ function connectLiveUpdates() {
   });
 
   source.addEventListener("error", () => {
-    liveDot.classList.add("offline");
-    liveText.textContent = "Reconnecting...";
+    liveDot.classList.remove("offline");
+    liveText.textContent = "Live updates";
   });
+
+  if (!state.pollTimer) {
+    state.pollTimer = setInterval(() => {
+      if (!state.user) return;
+      loadDashboard();
+      if (state.view === "customers") loadCustomersView();
+    }, 10000);
+  }
 }
 
 updateHeaderClock();

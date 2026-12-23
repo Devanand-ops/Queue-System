@@ -1053,7 +1053,7 @@ async function createDb(overrides = {}) {
       database: cfg.database,
       ...(cfg.ssl ? { ssl: cfg.ssl } : {}),
       waitForConnections: true,
-      connectionLimit: 10
+      connectionLimit: Number(overrides.connectionLimit || 10)
     });
 
     try {

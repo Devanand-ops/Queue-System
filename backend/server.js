@@ -56,6 +56,18 @@ function sessionCookieHeader(token, maxAgeSeconds = 604800, secure = false) {
 }
 
 function readJson(request) {
+  if (request.body !== undefined && request.body !== null) {
+    if (typeof request.body === "object" && !Buffer.isBuffer(request.body)) {
+      return Promise.resolve(request.body);
+    }
+    try {
+      const text = Buffer.isBuffer(request.body) ? request.body.toString("utf8") : String(request.body);
+      return Promise.resolve(text.trim() ? JSON.parse(text) : {});
+    } catch {
+      return Promise.reject(Object.assign(new Error("Invalid JSON payload"), { statusCode: 400 }));
+    }
+  }
+
   return new Promise((resolve, reject) => {
     let body = "";
     let settled = false;
@@ -97,7 +109,7 @@ function resolveDefaultPublicDir() {
   return path.resolve(__dirname, "..", "frontend");
 }
 
-function createApp(db, publicDir = resolveDefaultPublicDir()) {
+function createRequestHandler(db, publicDir = resolveDefaultPublicDir()) {
   const sseClients = new Set();
 
   function broadcast(type) {
@@ -220,9 +232,13 @@ function createApp(db, publicDir = resolveDefaultPublicDir()) {
       response.writeHead(200, {
         "Content-Type": "text/event-stream; charset=utf-8",
         "Cache-Control": "no-cache, no-transform",
-        Connection: "keep-alive"
+        Connection: process.env.VERCEL ? "close" : "keep-alive"
       });
-      response.write(`event: connected\ndata: ${JSON.stringify({ timestamp: Date.now() })}\n\n`);
+      response.write(`retry: 8000\nevent: connected\ndata: ${JSON.stringify({ timestamp: Date.now() })}\n\n`);
+      if (process.env.VERCEL) {
+        response.end();
+        return;
+      }
       sseClients.add(response);
       request.on("close", () => {
         sseClients.delete(response);
@@ -373,7 +389,7 @@ function createApp(db, publicDir = resolveDefaultPublicDir()) {
     return sendJson(response, 404, { error: "API endpoint not found" });
   }
 
-  const server = http.createServer(async (request, response) => {
+  async function handleRequest(request, response) {
     let url;
     try {
       url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
@@ -437,16 +453,23 @@ function createApp(db, publicDir = resolveDefaultPublicDir()) {
       });
       response.end(data);
     });
-  });
+  }
 
-  server.on("close", () => {
+  function close() {
     clearInterval(heartbeat);
     for (const client of sseClients) {
       client.end();
     }
     sseClients.clear();
-  });
+  }
 
+  return { handleRequest, close };
+}
+
+function createApp(db, publicDir = resolveDefaultPublicDir()) {
+  const { handleRequest, close } = createRequestHandler(db, publicDir);
+  const server = http.createServer(handleRequest);
+  server.on("close", close);
   return server;
 }
 
@@ -507,4 +530,4 @@ if (require.main === module) {
   start();
 }
 
-module.exports = { createApp };
+module.exports = { createApp, createRequestHandler };
