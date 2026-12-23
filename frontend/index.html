@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Queue System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236c63d8'/%3E%3Cpath d='M10 10h12M10 16h12M10 22h12' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='6.5' cy='10' r='1.3' fill='%23fff'/%3E%3Ccircle cx='6.5' cy='16' r='1.3' fill='%23fff'/%3E%3Ccircle cx='6.5' cy='22' r='1.3' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=8">
+</head>
+<body>
+  <section class="auth-screen" id="authView" aria-label="Sign in">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h10M7 12h10M7 18.5h10"/><circle cx="4" cy="5.5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18.5" r="1"/></svg>
+        </span>
+        <div>
+          <h1>Queue</h1>
+          <p id="authSubtitle">Sign in as User to book an appointment</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Login type">
+        <button type="button" class="auth-tab active" data-portal="user" role="tab">User Login</button>
+        <button type="button" class="auth-tab" data-portal="admin" role="tab">Admin Login</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <label class="field hidden" id="authDisplayNameField">
+          <span>Full name</span>
+          <input type="text" name="displayName" id="authDisplayName" class="field-input" placeholder="e.g. Alex Morgan" autocomplete="name">
+        </label>
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="username" id="authUsername" class="field-input" placeholder="name@example.com" autocomplete="username" required>
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <div class="password-wrap">
+            <input type="password" name="password" id="authPassword" class="field-input" placeholder="Enter password" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" id="togglePasswordBtn" aria-label="Show password">Show</button>
+          </div>
+        </label>
+
+        <ul class="password-rules hidden" id="passwordRules" aria-live="polite">
+          <li data-rule="length">At least 8 characters</li>
+          <li data-rule="case">Uppercase &amp; lowercase letters</li>
+          <li data-rule="number">At least 1 number</li>
+          <li data-rule="special">At least 1 special character</li>
+        </ul>
+
+        <div class="auth-error hidden" id="authError" role="alert"></div>
+
+        <button type="submit" class="primary-button auth-submit" id="authSubmitBtn">Sign in</button>
+      </form>
+
+      <div class="auth-footer">
+        <button type="button" class="text-button auth-switch" id="authModeToggle">Need an account? Create one</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard" data-view="dashboard" aria-label="Queue dashboard">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h10M7 12h10M7 18.5h10"/><circle cx="4" cy="5.5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18.5" r="1"/></svg>
+      </span>
+      <span id="brandName">Queue</span>
+    </a>
+
+    <nav class="nav-list" aria-label="Main navigation">
+      <a class="nav-item active user-only" href="#user-portal" data-view="user-portal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 10h14v11H5z"/><path d="M9 14h6"/></svg>
+        <span>Appointments</span>
+      </a>
+      <a class="nav-item active admin-only" href="#dashboard" data-view="dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item admin-only" href="#customers" data-view="customers">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 8h6M19 5v6"/></svg>
+        <span>Customers</span>
+      </a>
+      <a class="nav-item admin-only" href="#queue" data-view="queue">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Queue</span>
+      </a>
+      <a class="nav-item admin-only" href="#admins" data-view="admins">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+        <span>Admins</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item logout-nav" id="logoutButton" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span>Sign out</span>
+      </button>
+      <div class="profile">
+        <div class="avatar" id="profileAvatar">AM</div>
+        <div class="profile-copy">
+          <strong id="profileName">Alex Morgan</strong>
+          <span id="profileRole">Administrator</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu icon-button" id="mobileMenuBtn" type="button" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <p class="eyebrow" id="todayDate"></p>
+        <h1 id="greetingTitle">Good morning, Alex</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="notification-wrap admin-only">
+          <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            <span class="notification-dot hidden" id="notificationDot"></span>
+          </button>
+          <div class="popover hidden" id="notificationPopover" role="dialog" aria-label="Notifications">
+            <div class="popover-header">
+              <strong>Notifications</strong>
+              <button class="text-button" id="markNotificationsRead" type="button">Mark all read</button>
+            </div>
+            <div class="popover-body" id="notificationList"></div>
+          </div>
+        </div>
+        <button class="primary-button user-only" id="newAppointment" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Get appointment</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard View -->
+    <section class="view-section" data-section="dashboard">
+      <section class="stats-grid" aria-label="Queue overview">
+        <article class="stat-card">
+          <div class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 7h5M18.5 4.5v5"/></svg></div>
+          <div>
+            <p>Waiting</p>
+            <strong id="waitingCount">0</strong>
+          </div>
+          <span class="trend neutral" id="waitingTrend">Active</span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div>
+            <p>Avg. wait time</p>
+            <strong><span id="avgWaitCount">0</span> <small>min</small></strong>
+          </div>
+          <span class="trend positive" id="avgWaitTrend">Target 15m</span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <div>
+            <p>Served today</p>
+            <strong id="servedCount">0</strong>
+          </div>
+          <span class="trend positive" id="servedTrend">Live</span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l2.5 2.5L16 9"/></svg></div>
+          <div>
+            <p>Completion</p>
+            <strong><span id="completionCount">0</span><small>%</small></strong>
+          </div>
+          <span class="trend positive" id="completionTrend">Today</span>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <div class="queue-panel panel">
+          <div class="panel-header">
+            <div>
+              <h2>Current queue</h2>
+              <p><span class="live-dot" id="liveDot"></span> <span id="liveStatusText">Live updates</span></p>
+            </div>
+            <button class="filter-button" id="filterButton" type="button" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+              Filter
+            </button>
+          </div>
+
+          <div class="filter-bar hidden" id="dashboardFilterBar">
+            <input type="search" id="dashboardSearch" class="field-input" placeholder="Search name, ticket, or service...">
+            <select id="dashboardServiceFilter" class="field-input">
+              <option value="all">All services</option>
+            </select>
+            <button class="secondary-button" id="clearDashboardFilter" type="button">Reset</button>
+          </div>
+
+          <div class="queue-tabs" role="tablist">
+            <button class="tab active" data-filter="all" role="tab" type="button">All <span id="allCount">0</span></button>
+            <button class="tab" data-filter="waiting" role="tab" type="button">Waiting <span id="waitingTabCount">0</span></button>
+            <button class="tab" data-filter="serving" role="tab" type="button">In service <span id="servingTabCount">0</span></button>
+            <button class="tab" data-filter="completed" role="tab" type="button">Completed <span id="completedTabCount">0</span></button>
+          </div>
+
+          <div class="queue-list" id="queueList"></div>
+
+          <button class="view-all" id="viewAll" type="button">View full queue <span>→</span></button>
+        </div>
+
+        <aside class="side-column">
+          <section class="panel next-panel">
+            <div class="panel-header compact">
+              <h2>Next in line</h2>
+              <span class="queue-badge" id="nextTicketBadge">—</span>
+            </div>
+            <div class="next-person" id="nextPerson">
+              <div class="customer-avatar lilac large">—</div>
+              <div><strong>No one waiting</strong><span>Queue is clear</span></div>
+            </div>
+            <div class="details" id="nextDetails">
+              <div><span>Appointment</span><strong>—</strong></div>
+              <div><span>Wait time</span><strong>0 min</strong></div>
+            </div>
+            <button class="serve-button" id="serveNext" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              Serve next customer
+            </button>
+            <button class="complete-button hidden" id="completeCurrent" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12l3 3 7-7"/></svg>
+              Complete current service
+            </button>
+          </section>
+
+          <section class="panel activity-panel">
+            <div class="panel-header compact">
+              <h2>Recent activity</h2>
+              <button class="text-button" id="viewAllActivityBtn" type="button">View all</button>
+            </div>
+            <div class="activity-list" id="activityList"></div>
+          </section>
+        </aside>
+      </section>
+    </section>
+
+    <!-- Customers View -->
+    <section class="view-section hidden" data-section="customers">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Customers</h2>
+            <p>Directory and visit history</p>
+          </div>
+          <div class="panel-actions">
+            <input type="search" id="customerSearch" class="field-input" placeholder="Search customers...">
+            <button class="primary-button compact-btn" id="addCustomerBtn" type="button">Add customer</button>
+          </div>
+        </div>
+        <div class="queue-list" id="customersList"></div>
+      </div>
+    </section>
+
+    <!-- Full Queue View -->
+    <section class="view-section hidden" data-section="queue">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Full queue board</h2>
+            <p>Manage all tickets, statuses, and check-ins</p>
+          </div>
+          <div class="panel-actions">
+            <input type="search" id="fullQueueSearch" class="field-input" placeholder="Search tickets...">
+            <select id="fullQueueStatus" class="field-input">
+              <option value="all">All statuses</option>
+              <option value="waiting">Waiting</option>
+              <option value="serving">In service</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="queue-list" id="fullQueueList"></div>
+      </div>
+    </section>
+
+    <!-- Admins View -->
+    <section class="view-section hidden" data-section="admins">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Admin accounts</h2>
+            <p>Create and manage administrator logins</p>
+          </div>
+          <button class="primary-button compact-btn" id="addAdminBtn" type="button">Create admin</button>
+        </div>
+        <div class="queue-list" id="adminsList"></div>
+      </div>
+    </section>
+
+    <!-- User Appointment Portal -->
+    <section class="view-section hidden" data-section="user-portal">
+      <section class="stats-grid user-stats-grid" aria-label="Live queue summary">
+        <article class="stat-card">
+          <div class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 7h5M18.5 4.5v5"/></svg></div>
+          <div>
+            <p>Currently waiting</p>
+            <strong id="userWaitingCount">0</strong>
+          </div>
+          <span class="trend neutral">In queue</span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div>
+            <p>Est. wait time</p>
+            <strong><span id="userAvgWaitCount">0</span> <small>min</small></strong>
+          </div>
+          <span class="trend positive">Live estimate</span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l2.5 2.5L16 9"/></svg></div>
+          <div>
+            <p>Your active tickets</p>
+            <strong id="userActiveCount">0</strong>
+          </div>
+          <span class="trend positive">Booked</span>
+        </article>
+      </section>
+
+      <section class="user-portal-grid">
+        <div class="panel">
+          <div class="panel-header compact">
+            <div>
+              <h2>Get an appointment</h2>
+              <p>Book your spot in the queue</p>
+            </div>
+          </div>
+          <form id="userAppointmentForm" class="modal-form">
+            <label class="field">
+              <span>Your name</span>
+              <input type="text" name="name" id="userBookingName" class="field-input" placeholder="Your full name" required>
+            </label>
+            <label class="field">
+              <span>Service</span>
+              <select name="service" class="field-input" required>
+                <option value="General Consultation">General Consultation</option>
+                <option value="Document Verification">Document Verification</option>
+                <option value="Account Opening">Account Opening</option>
+                <option value="Loan Application">Loan Application</option>
+                <option value="Card Replacement">Card Replacement</option>
+              </select>
+            </label>
+            <div class="two-col">
+              <label class="field">
+                <span>Preferred time</span>
+                <input type="text" name="appointment" class="field-input" value="Now" placeholder="e.g. Now or 11:30 AM">
+              </label>
+              <label class="field">
+                <span>Phone (optional)</span>
+                <input type="text" name="phone" class="field-input" placeholder="(555) 000-0000">
+              </label>
+            </div>
+            <label class="field">
+              <span>Notes (optional)</span>
+              <input type="text" name="notes" class="field-input" placeholder="Anything we should know?">
+            </label>
+            <button type="submit" class="primary-button">Get appointment</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header compact">
+            <div>
+              <h2>My appointments</h2>
+              <p><span class="live-dot" id="userLiveDot"></span> Live ticket updates</p>
+            </div>
+          </div>
+          <div class="queue-list" id="userAppointmentsList"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Row Context Menu -->
+  <div class="context-menu hidden" id="rowActionMenu" role="menu">
+    <button type="button" data-action="serving">Start service</button>
+    <button type="button" data-action="completed">Mark completed</button>
+    <button type="button" data-action="waiting">Return to waiting</button>
+    <button type="button" data-action="edit">Edit ticket</button>
+    <button type="button" data-action="delete" class="danger">Remove ticket</button>
+  </div>
+
+  <!-- Appointment / Ticket Modal -->
+  <div class="modal-backdrop hidden" id="appointmentModal" role="dialog" aria-modal="true" aria-labelledby="appointmentModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="appointmentModalTitle">New appointment</h3>
+        <button type="button" class="icon-button modal-close" data-close-modal="appointmentModal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="appointmentForm" class="modal-form">
+        <input type="hidden" name="ticket" value="">
+        <label class="field">
+          <span>Customer name</span>
+          <input type="text" name="name" class="field-input" placeholder="e.g. Alex Taylor" required>
+        </label>
+        <label class="field">
+          <span>Service</span>
+          <input type="text" name="service" list="serviceSuggestions" class="field-input" placeholder="General Consultation" required>
+          <datalist id="serviceSuggestions">
+            <option value="General Consultation"></option>
+            <option value="Document Verification"></option>
+            <option value="Account Opening"></option>
+            <option value="Loan Application"></option>
+            <option value="Card Replacement"></option>
+          </datalist>
+        </label>
+        <div class="two-col">
+          <label class="field">
+            <span>Appointment time</span>
+            <input type="text" name="appointment" class="field-input" value="Now" placeholder="e.g. 11:15 AM or Now">
+          </label>
+          <label class="field">
+            <span>Phone (optional)</span>
+            <input type="text" name="phone" class="field-input" placeholder="(555) 000-0000">
+          </label>
+        </div>
+        <label class="field">
+          <span>Notes (optional)</span>
+          <input type="text" name="notes" class="field-input" placeholder="Additional details...">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close-modal="appointmentModal">Cancel</button>
+          <button type="submit" class="primary-button" id="appointmentSubmitBtn">Add to queue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Modal -->
+  <div class="modal-backdrop hidden" id="customerModal" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="customerModalTitle">Add customer</h3>
+        <button type="button" class="icon-button modal-close" data-close-modal="customerModal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="customerForm" class="modal-form">
+        <input type="hidden" name="id" value="">
+        <label class="field">
+          <span>Full name</span>
+          <input type="text" name="name" class="field-input" placeholder="Customer name" required>
+        </label>
+        <div class="two-col">
+          <label class="field">
+            <span>Phone</span>
+            <input type="text" name="phone" class="field-input" placeholder="(555) 000-0000">
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="email" class="field-input" placeholder="name@example.com">
+          </label>
+        </div>
+        <label class="field">
+          <span>Notes</span>
+          <input type="text" name="notes" class="field-input" placeholder="Preferences or notes...">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close-modal="customerModal">Cancel</button>
+          <button type="submit" class="primary-button">Save customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Account Modal -->
+  <div class="modal-backdrop hidden" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="adminModalTitle">Create admin login</h3>
+        <button type="button" class="icon-button modal-close" data-close-modal="adminModal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="adminForm" class="modal-form">
+        <label class="field">
+          <span>Full name</span>
+          <input type="text" name="displayName" class="field-input" placeholder="e.g. Alex Morgan" required>
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="username" class="field-input" placeholder="admin@example.com" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" class="field-input" placeholder="8+ chars, upper, lower, number &amp; symbol" minlength="8" required>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close-modal="adminModal">Cancel</button>
+          <button type="submit" class="primary-button">Create admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Activity Log Modal -->
+  <div class="modal-backdrop hidden" id="activityModal" role="dialog" aria-modal="true" aria-labelledby="activityModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="activityModalTitle">Activity log</h3>
+        <button type="button" class="icon-button modal-close" data-close-modal="activityModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="activity-list modal-scroll" id="fullActivityList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/script.js?v=8"></script>
+</body>
+</html>
